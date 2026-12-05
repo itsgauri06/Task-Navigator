@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Review roadmaps - Civic Task Navigator</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f5fc;
+            --panel: #ffffff;
+            --field: #ffffff;
+            --ink: #1b2250;
+            --mute: #6b7194;
+            --line: #e3e6f5;
+            --ind: #4f46e5;
+            --ind-soft: #eceafd;
+            --ok: #15803d;
+            --ok-soft: #e3f5e9;
+            --warn: #a15c07;
+            --warn-soft: #fdf0d8;
+            --bad: #b42318;
+            color-scheme: light;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #12142b;
+                --panel: #1a1d3a;
+                --field: #12142b;
+                --ink: #e8eaff;
+                --mute: #9aa0c8;
+                --line: #2c3060;
+                --ind: #8b83ff;
+                --ind-soft: #2a2860;
+                --ok: #5fd18a;
+                --ok-soft: #183626;
+                --warn: #f0b255;
+                --warn-soft: #3a2d12;
+                --bad: #ff8a80;
+                color-scheme: dark;
+            }
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font: 15px/1.5 'IBM Plex Sans', system-ui, sans-serif;
+            color: var(--ink);
+            background: var(--bg)
+        }
+
+        a {
+            color: var(--ind)
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+            color: inherit
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #f59e0b;
+            outline-offset: 2px
+        }
+
+        input[type=text],
+        input[type=url],
+        input[type=password],
+        input[type=search],
+        select,
+        textarea {
+            width: 100%;
+            background: var(--field);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: .5rem .65rem
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px
+        }
+
+        .f {
+            display: block;
+            font-size: .85rem;
+            color: var(--mute);
+            font-weight: 500
+        }
+
+        label.f>input,
+        label.f>select,
+        label.f>textarea {
+            margin-top: .25rem;
+            color: var(--ink);
+            font-weight: 400;
+            font-size: 15px
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            border-radius: 8px;
+            padding: .5rem .95rem;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed
+        }
+
+        .btn.main {
+            background: var(--ind);
+            border-color: var(--ind);
+            color: #fff
+        }
+
+        .btn.bad {
+            color: var(--bad)
+        }
+
+        .btn.sm {
+            padding: .25rem .6rem;
+            font-size: .85rem;
+            font-weight: 500
+        }
+
+        /* layout */
+        .app {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            height: 100vh
+        }
+
+        .side {
+            background: var(--panel);
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            min-height: 0
+        }
+
+        .side-top {
+            padding: 1.2rem 1.1rem .8rem
+        }
+
+        .side-top h1 {
+            font-size: 1.25rem;
+            margin: 0
+        }
+
+        .side-top p {
+            margin: .2rem 0 .8rem;
+            color: var(--mute);
+            font-size: .9rem
+        }
+
+        .seg {
+            display: flex;
+            gap: .3rem;
+            margin-top: .6rem
+        }
+
+        .seg button {
+            flex: auto;
+            white-space: nowrap;
+            border: 1px solid var(--line);
+            background: transparent;
+            border-radius: 999px;
+            padding: .25rem .4rem;
+            font-size: .85rem;
+            cursor: pointer
+        }
+
+        .seg button[aria-pressed=true] {
+            background: var(--ind-soft);
+            border-color: var(--ind);
+            color: var(--ind);
+            font-weight: 600
+        }
+
+        .list {
+            overflow: auto;
+            flex: 1;
+            padding: 0 .5rem 1rem
+        }
+
+        .item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 0;
+            border-left: 3px solid transparent;
+            border-radius: 8px;
+            padding: .65rem .7rem;
+            cursor: pointer
+        }
+
+        .item:hover {
+            background: var(--bg)
+        }
+
+        .item.on {
+            background: var(--ind-soft);
+            border-left-color: var(--ind)
+        }
+
+        .item b {
+            display: block;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .item small {
+            display: block;
+            color: var(--mute)
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: .78rem;
+            font-weight: 600;
+            border-radius: 999px;
+            padding: 0 .5rem;
+            margin-right: .35rem
+        }
+
+        .tag.ok {
+            background: var(--ok-soft);
+            color: var(--ok)
+        }
+
+        .tag.todo {
+            background: var(--warn-soft);
+            color: var(--warn)
+        }
+
+        .none {
+            color: var(--mute);
+            padding: 1rem .7rem
+        }
+
+        .pane {
+            overflow: auto;
+            min-width: 0
+        }
+
+        .ed {
+            max-width: 860px;
+            padding: 1.6rem 1.8rem 2rem
+        }
+
+        .empty {
+            max-width: 46ch;
+            margin: 18vh auto 0;
+            padding: 0 1.5rem;
+            color: var(--mute)
+        }
+
+        .empty h2 {
+            color: var(--ink);
+            margin: 0 0 .4rem
+        }
+
+        .eh {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            align-items: flex-start;
+            flex-wrap: wrap
+        }
+
+        .eh h2 {
+            margin: 0;
+            font-size: 1.5rem
+        }
+
+        .eh p {
+            margin: .2rem 0 0;
+            color: var(--mute)
+        }
+
+        .sw {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            cursor: pointer;
+            font-weight: 600;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: .35rem .9rem .35rem .45rem
+        }
+
+        .sw input {
+            position: absolute;
+            opacity: 0
+        }
+
+        .track {
+            width: 38px;
+            height: 22px;
+            border-radius: 999px;
+            background: var(--line);
+            position: relative;
+            transition: background .15s
+        }
+
+        .track::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform .15s
+        }
+
+        .sw input:checked+.track {
+            background: var(--ok)
+        }
+
+        .sw input:checked+.track::after {
+            transform: translateX(16px)
+        }
+
+        .sw input:focus-visible+.track {
+            outline: 3px solid #f59e0b;
+            outline-offset: 2px
+        }
+
+        .hint {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: .7rem .9rem;
+            margin: 1.1rem 0 0;
+            color: var(--mute);
+            font-size: .92rem
+        }
+
+        .sec {
+            margin-top: 1.8rem
+        }
+
+        .sec>h3 {
+            font-size: 1.1rem;
+            margin: 0 0 .7rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: .5rem
+        }
+
+        .stack>*+* {
+            margin-top: .8rem
+        }
+
+        .step {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            margin-bottom: .6rem
+        }
+
+        .sh {
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .3rem .5rem .3rem .3rem
+        }
+
+        .tog {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            background: transparent;
+            border: 0;
+            text-align: left;
+            padding: .4rem .5rem;
+            cursor: pointer;
+            border-radius: 8px
+        }
+
+        .n {
+            flex: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--ind-soft);
+            color: var(--ind);
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+            font-size: .85rem
+        }
+
+        .st {
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .ty {
+            flex: none;
+            color: var(--mute);
+            font-size: .85rem
+        }
+
+        .tools {
+            display: flex;
+            gap: .25rem;
+            flex: none
+        }
+
+        .sb {
+            display: none;
+            padding: .4rem 1rem 1.1rem;
+            border-top: 1px solid var(--line)
+        }
+
+        .step.open .sb {
+            display: block
+        }
+
+        .step.open .tog .n {
+            background: var(--ind);
+            color: #fff
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .8rem;
+            margin-top: .8rem
+        }
+
+        .grid .wide {
+            grid-column: 1/-1
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .4rem;
+            margin-top: .3rem
+        }
+
+        .chip {
+            position: relative;
+            cursor: pointer
+        }
+
+        .chip input {
+            position: absolute;
+            opacity: 0
+        }
+
+        .chip span {
+            display: block;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: .15rem .7rem;
+            font-size: .88rem;
+            color: var(--ink)
+        }
+
+        .chip input:checked+span {
+            background: var(--ind-soft);
+            border-color: var(--ind);
+            color: var(--ind);
+            font-weight: 600
+        }
+
+        .chip input:focus-visible+span {
+            outline: 3px solid #f59e0b;
+            outline-offset: 2px
+        }
+
+        .row {
+            display: flex;
+            gap: .5rem;
+            align-items: flex-end
+        }
+
+        .row>label {
+            flex: 1
+        }
+
+        .src li {
+            margin: .2rem 0;
+            word-break: break-all
+        }
+
+        details.raw {
+            margin-top: 1.8rem;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: .7rem 1rem
+        }
+
+        details.raw summary {
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        details.raw textarea {
+            font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace;
+            height: 280px;
+            margin: .7rem 0
+        }
+
+        .bar {
+            position: sticky;
+            bottom: 0;
+            background: var(--panel);
+            border-top: 1px solid var(--line);
+            padding: .7rem 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: .6rem
+        }
+
+        .bar .sp {
+            flex: 1;
+            color: var(--mute)
+        }
+
+        .bar .sp.dirty {
+            color: var(--warn);
+            font-weight: 600
+        }
+
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: 5rem;
+            transform: translateX(-50%);
+            background: var(--ink);
+            color: var(--bg);
+            padding: .6rem 1.1rem;
+            border-radius: 10px;
+            max-width: 90vw;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s;
+            z-index: 9
+        }
+
+        #toast.on {
+            opacity: 1
+        }
+
+        #toast.err {
+            background: var(--bad);
+            color: #fff
+        }
+
+        /* sign-in */
+        .login {
+            max-width: 360px;
+            margin: 18vh auto 0;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 1.6rem
+        }
+
+        .login h1 {
+            margin: 0 0 .3rem;
+            font-size: 1.3rem
+        }
+
+        .login p {
+            margin: 0 0 1rem;
+            color: var(--mute)
+        }
+
+        .login .btn {
+            width: 100%;
+            margin-top: .8rem
+        }
+
+        .login .wrong {
+            color: var(--bad);
+            font-weight: 600;
+            margin: 0 0 .8rem
+        }
+
+        @media (max-width:860px) {
+            .app {
+                display: block;
+                height: auto
+            }
+
+            .side {
+                border-right: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            .list {
+                max-height: 38vh
+            }
+
+            .pane {
+                overflow: visible
+            }
+
+            .ed {
+                padding: 1.2rem 1rem
+            }
+
+            .bar {
+                padding: .7rem 1rem
+            }
+
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .tools .btn span {
+                display: none
+            }
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+
+            .track,
+            .track::after,
+            #toast {
+                transition: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% if login %}
+    <form method="post" class="login">
+        <h1>Admin sign-in</h1>
+        <p>Enter the admin password to review roadmaps.</p>
+        {% if request.method == 'POST' %}<p class="wrong" role="alert">That password is not correct. Try again.</p>{%
+        endif %}
+        <label class="f">Password
+            <input type="password" name="password" autocomplete="current-password" required autofocus>
+        </label>
+        <button class="btn main">Sign in</button>
+        <p style="margin:1rem 0 0"><a href="/">Back to the app</a></p>
+    </form>
+    {% else %}
+    <div class="app">
+        <aside class="side" aria-label="Saved roadmaps">
+            <div class="side-top">
+                <h1>Review roadmaps</h1>
+                <p id="stats"></p>
+                <input type="search" id="q" placeholder="Search by task or place" aria-label="Search roadmaps">
+                <div class="seg" role="group" aria-label="Filter roadmaps">
+                    <button type="button" data-flt="all" aria-pressed="true">All</button>
+                    <button type="button" data-flt="review" aria-pressed="false">Needs review</button>
+                    <button type="button" data-flt="verified" aria-pressed="false">Verified</button>
+                </div>
+            </div>
+            <div class="list" id="list"></div>
+            <div
+                style="padding:.8rem 1.1rem;border-top:1px solid var(--line);display:flex;justify-content:space-between">
+                <a href="/">Back to the app</a><a href="/admin/logout">Sign out</a></div>
+        </aside>
+
+        <main class="pane" id="pane">
+            <div id="ed"></div>
+            <div class="bar" id="bar" hidden>
+                <span class="sp" id="state" role="status"></span>
+                <button class="btn bad" type="button" id="delbtn">Delete roadmap</button>
+                <button class="btn main" type="button" id="save">Save changes</button>
+            </div>
+        </main>
+    </div>
+    <div id="toast" role="status"></div>
+
+    <script id="roadmap-data" type="application/json">{{ items | tojson }}</script>
+    <script>
+        const DB = JSON.parse(document.getElementById('roadmap-data').textContent);
+        const TYPES = { prerequisite: 'Prerequisite', form: 'Form to file', office: 'Office visit', payment: 'Payment', online: 'Online step', final: 'Final step' };
+        const $ = s => document.querySelector(s);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        let cur = null, work = null, dirty = false, filter = 'all', query = '';
+        const open = new Set();
+
+        function renderList() {
+            const all = Object.entries(DB), v = all.filter(([, d]) => d.verified).length;
+            $('#stats').textContent = all.length + (all.length === 1 ? ' roadmap, ' : ' roadmaps, ') + v + ' verified, ' + (all.length - v) + ' need review';
+            const rows = all.filter(([, d]) => {
+                if (filter === 'review' && d.verified) return false;
+                if (filter === 'verified' && !d.verified) return false;
+                return ((d.task || '') + ' ' + (d.location || '') + ' ' + (d.title || '')).toLowerCase().includes(query);
+            }).sort((a, b) => (b[1].fetched_at || '').localeCompare(a[1].fetched_at || ''));
+            $('#list').innerHTML = rows.length ? rows.map(([k, d]) =>
+                `<button type="button" class="item ${k === cur ? 'on' : ''}" data-k="${esc(k)}"><b>${esc(d.task || d.title || 'Untitled')}</b>
+                <small><span class="tag ${d.verified ? 'ok' : 'todo'}">${d.verified ? 'Verified' : 'Needs review'}</span>${esc(d.location || 'Any location')}</small></button>`).join('')
+                : `<p class="none">${all.length ? 'No roadmaps match.' : 'No roadmaps yet. Build one on the main page and it will show up here.'}</p>`;
+        }
+        $('#list').onclick = e => { const b = e.target.closest('.item'); if (b) select(b.dataset.k) };
+        $('#q').oninput = e => { query = e.target.value.trim().toLowerCase(); renderList() };
+        document.querySelectorAll('[data-flt]').forEach(b => b.onclick = () => {
+            filter = b.dataset.flt;
+            document.querySelectorAll('[data-flt]').forEach(x => x.setAttribute('aria-pressed', x === b));
+            renderList()
+        });
+
+        function select(k) {
+            if (k === cur) return;
+            if (dirty && !confirm('You have unsaved changes. Discard them?')) return;
+            cur = k; work = structuredClone(DB[k]); dirty = false; open.clear();
+            renderEditor(); renderList(); $('#pane').scrollTop = 0
+        }
+
+        /* editor  */
+        const fld = (label, attrs, val, cls = '') => `<label class="f ${cls}">${label}<input type="text" ${attrs} value="${esc(val)}"></label>`;
+        const area = (label, attrs, val, cls = '') => `<label class="f ${cls}">${label}<textarea ${attrs}>${esc(val)}</textarea></label>`;
+
+        function stepHtml(s, i) {
+            const others = work.steps.filter(x => x.id !== s.id), deps = s.depends_on || [];
+            const chips = others.length ? others.map(x => `<label class="chip"><input type="checkbox" data-dep="${esc(x.id)}" ${deps.includes(x.id) ? 'checked' : ''}><span>${work.steps.indexOf(x) + 1}. ${esc(x.title || 'Untitled step')}</span></label>`).join('') : '<small>There are no other steps.</small>';
+            const types = Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${s.type === k ? 'selected' : ''}>${v}</option>`).join('');
+            return `<div class="step ${open.has(s.id) ? 'open' : ''}" data-i="${i}">
+              <div class="sh">
+                <button type="button" class="tog" data-act="tog" aria-label="Show or hide step ${i + 1}"><span class="n">${i + 1}</span><span class="st">${esc(s.title || 'Untitled step')}</span><span class="ty">${esc(TYPES[s.type] || s.type || '')}</span></button>
+                <span class="tools">
+                  <button type="button" class="btn sm" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="Move step up">&uarr;</button>
+                  <button type="button" class="btn sm" data-act="down" ${i === work.steps.length - 1 ? 'disabled' : ''} aria-label="Move step down">&darr;</button>
+                  <button type="button" class="btn sm bad" data-act="del" aria-label="Delete step">&times;</button>
+                </span>
+              </div>
+              <div class="sb">
+                <div class="grid">
+                  ${fld('Step title', 'data-f="title"', s.title)}
+                  <label class="f">Type<select data-f="type">${types}</select></label>
+                  ${area('What the person needs to do', 'data-f="description"', s.description, 'wide')}
+                  ${fld('Office', 'data-f="office" placeholder="Where this happens, if offline"', s.office)}
+                  ${fld('Fee', 'data-f="fees" placeholder="e.g. Rs 1,500"', s.fees)}
+                  ${fld('Typical time', 'data-f="typical_time" placeholder="e.g. 7 to 10 days"', s.typical_time)}
+                  ${fld('Eligibility', 'data-f="eligibility"', s.eligibility)}
+                  ${area('Forms (one per line)', 'data-f="forms" data-list', (s.forms || []).join('\n'))}
+                  ${area('Documents needed (one per line)', 'data-f="documents" data-list', (s.documents || []).join('\n'))}
+                  <div class="wide"><span class="f" style="display:block">Do these steps first</span><div class="chips">${chips}</div></div>
+                  <div class="row wide">${fld('Official link where the person completes this step', 'data-f="action_url" placeholder="https://"', s.action_url)}${s.action_url ? `<a class="btn sm" href="${esc(s.action_url)}" target="_blank" rel="noopener">Test link</a>` : ''}</div>
+                  ${fld('Button text for that link', 'data-f="action_label" placeholder="e.g. Open Passport Seva portal"', s.action_label, 'wide')}
+                  <div class="row wide"><label class="f">Source page (where this information came from)<input type="text" data-f="source_url" list="srcs" value="${esc(s.source_url)}"></label>${s.source_url ? `<a class="btn sm" href="${esc(s.source_url)}" target="_blank" rel="noopener">Open page</a>` : ''}</div>
+                </div>
+              </div>
+            </div>`
+        }
+
+        function renderEditor() {
+            const pane = $('#pane'), y = pane.scrollTop;
+            if (!work) {
+                $('#ed').innerHTML = `<div class="empty"><h2>Pick a roadmap to review</h2><p>Choose one on the left. Check the steps, fees and links against the official site, fix anything wrong, then turn on Verified and save.</p></div>`;
+                $('#bar').hidden = true; return
+            }
+            $('#bar').hidden = false;
+            $('#ed').innerHTML = `<div class="ed">
+              <div class="eh">
+                <div><h2>${esc(work.task || work.title)}</h2><p>${esc(work.location || 'Any location')}, pulled from official sites on ${esc(work.fetched_at || 'an unknown date')}</p></div>
+                <label class="sw"><input type="checkbox" id="ver" ${work.verified ? 'checked' : ''}><span class="track"></span><span id="vtxt">${work.verified ? 'Verified' : 'Needs review'}</span></label>
+              </div>
+              <p class="hint">Visitors see a warning on roadmaps that are not verified. Turn on Verified only after you have checked the steps and links against the official source.</p>
+
+              <section class="sec stack">
+                <h3>Overview</h3>
+                ${fld('Roadmap title', 'data-top="title"', work.title)}
+                ${area('Summary', 'data-top="summary"', work.summary)}
+              </section>
+
+              <section class="sec">
+                <h3>Steps (${work.steps.length})
+                  <span><button type="button" class="btn sm" data-act="all">Expand all</button> <button type="button" class="btn sm" data-act="none">Collapse all</button></span></h3>
+                <div id="steps">${work.steps.map(stepHtml).join('')}</div>
+                <button type="button" class="btn" data-act="add">Add a step</button>
+                <datalist id="srcs">${(work.sources || []).map(u => `<option value="${esc(u)}">`).join('')}</datalist>
+              </section>
+
+              <section class="sec">
+                <h3>Pages this roadmap was built from</h3>
+                <ul class="src">${(work.sources || []).map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('') || '<li>None recorded.</li>'}</ul>
+              </section>
+
+              <details class="raw" id="raw"><summary>Edit as JSON (advanced)</summary>
+                <textarea id="rawtxt" spellcheck="false" aria-label="Roadmap JSON"></textarea>
+                <button type="button" class="btn sm" data-act="apply">Apply JSON to the form</button>
+              </details>
+            </div>`;
+            $('#raw').ontoggle = () => { if ($('#raw').open) $('#rawtxt').value = JSON.stringify(work, null, 2) };
+            pane.scrollTop = y; updateBar()
+        }
+
+        function mark() { dirty = true; updateBar() }
+        function updateBar() {
+            if (!work) return;
+            $('#state').textContent = dirty ? 'You have unsaved changes' : 'All changes saved';
+            $('#state').className = 'sp' + (dirty ? ' dirty' : '');
+            $('#save').disabled = !dirty
+        }
+
+        const nextId = () => { const ids = new Set(work.steps.map(s => s.id)); let n = work.steps.length + 1; while (ids.has('s' + n)) n++; return 's' + n };
+
+        $('#ed').addEventListener('input', e => {
+            const t = e.target;
+            if (t.dataset.top) { work[t.dataset.top] = t.value; return mark() }
+            const st = t.closest('.step'); if (!st || !t.dataset.f) return;
+            const s = work.steps[+st.dataset.i];
+            s[t.dataset.f] = t.hasAttribute('data-list') ? t.value.split('\n').map(x => x.trim()).filter(Boolean) : t.value;
+            if (t.dataset.f === 'title') st.querySelector('.st').textContent = t.value || 'Untitled step';
+            if (t.dataset.f === 'type') st.querySelector('.ty').textContent = TYPES[t.value] || t.value;
+            mark()
+        });
+
+        $('#ed').addEventListener('change', e => {
+            const t = e.target;
+            if (t.id === 'ver') { work.verified = t.checked; $('#vtxt').textContent = t.checked ? 'Verified' : 'Needs review'; return mark() }
+            if (t.dataset.dep) {
+                const s = work.steps[+t.closest('.step').dataset.i], set = new Set(s.depends_on || []);
+                t.checked ? set.add(t.dataset.dep) : set.delete(t.dataset.dep); s.depends_on = [...set]; mark()
+            }
+        });
+
+        $('#ed').addEventListener('click', e => {
+            const b = e.target.closest('[data-act]'); if (!b) return;
+            const st = b.closest('.step'), i = st ? +st.dataset.i : -1, a = b.dataset.act, S = work.steps;
+            if (a === 'tog') { st.classList.toggle('open'); st.classList.contains('open') ? open.add(S[i].id) : open.delete(S[i].id) }
+            else if (a === 'up' || a === 'down') { const j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= S.length) return;[S[i], S[j]] = [S[j], S[i]]; mark(); renderEditor() }
+            else if (a === 'del') {
+                if (!confirm('Delete step ' + (i + 1) + (S[i].title ? ' "' + S[i].title + '"' : '') + '?')) return;
+                const id = S[i].id; S.splice(i, 1); open.delete(id);
+                S.forEach(s => s.depends_on = (s.depends_on || []).filter(x => x !== id)); mark(); renderEditor()
+            }
+            else if (a === 'add') {
+                const id = nextId(), last = S[S.length - 1];
+                S.push({ id, title: '', description: '', type: 'online', office: null, forms: [], documents: [], fees: null, typical_time: null, eligibility: null, depends_on: last ? [last.id] : [], action_url: null, action_label: null, source_url: (work.sources || [])[0] || '' });
+                open.add(id); mark(); renderEditor();
+                const el = $('#steps').lastElementChild; el.scrollIntoView({ block: 'center' }); el.querySelector('[data-f=title]').focus()
+            }
+            else if (a === 'all') { S.forEach(s => open.add(s.id)); renderEditor() }
+            else if (a === 'none') { open.clear(); renderEditor() }
+            else if (a === 'apply') {
+                try {
+                    const d = JSON.parse($('#rawtxt').value);
+                    if (!Array.isArray(d.steps)) throw new Error('"steps" must be a list');
+                    work = d; mark(); renderEditor(); toast('JSON applied. Review the form, then save changes.')
+                } catch (err) { toast('That JSON is not valid: ' + err.message, true) }
+            }
+        });
+
+        /*save and delete */
+        function clean(w) {
+            const o = structuredClone(w), nul = v => { v = (v ?? '').toString().trim(); return v || null };
+            o.title = (o.title || '').trim(); o.summary = (o.summary || '').trim();
+            const ids = new Set(o.steps.map(s => s.id));
+            o.steps.forEach(s => {
+                s.title = (s.title || '').trim(); s.description = (s.description || '').trim();
+                ['office', 'fees', 'typical_time', 'eligibility', 'action_url', 'action_label'].forEach(k => s[k] = nul(s[k]));
+                s.source_url = (s.source_url || '').trim();
+                s.forms = s.forms || []; s.documents = s.documents || [];
+                s.depends_on = (s.depends_on || []).filter(x => ids.has(x) && x !== s.id);
+                if (!s.action_url) delete s.action_label
+            });
+            return o
+        }
+        function validate(o) {
+            if (!o.title) return 'Add a roadmap title.';
+            if (!o.steps.length) return 'Add at least one step.';
+            for (let i = 0; i < o.steps.length; i++) {
+                const s = o.steps[i];
+                if (!s.title) { open.add(o.steps[i].id); return 'Step ' + (i + 1) + ' needs a title.' }
+                for (const k of ['action_url', 'source_url']) if (s[k] && !/^https?:\/\//i.test(s[k])) return 'Step ' + (i + 1) + ': links must start with https://';
+            }
+            return ''
+        }
+        async function save() {
+            if (!work || !dirty) return;
+            const out = clean(work), err = validate(out);
+            if (err) { work = out; renderEditor(); return toast(err, true) }
+            $('#save').disabled = true; $('#save').textContent = 'Saving...';
+            try {
+                const r = await fetch('/admin/save/' + encodeURIComponent(cur), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ json: JSON.stringify(out), verified: !!out.verified }) });
+                if (r.status === 401) { toast('Your session has expired. Reload the page and sign in again.', true); return }
+                const j = await r.json(); if (!j.ok) throw new Error(j.error || 'The server did not accept the changes.');
+                DB[cur] = structuredClone(out); work = out; dirty = false; renderList(); renderEditor(); toast('Changes saved')
+            } catch (e) { toast('Could not save: ' + e.message, true) }
+            finally { $('#save').textContent = 'Save changes'; updateBar() }
+        }
+        async function remove() {
+            if (!cur || !confirm('Delete this roadmap? The next person who searches for this task will get a freshly generated one.')) return;
+            try {
+                const r = await fetch('/admin/delete/' + encodeURIComponent(cur), { method: 'POST' });
+                if (!r.ok) throw new Error('Delete failed');
+                delete DB[cur]; cur = null; work = null; dirty = false; renderList(); renderEditor(); toast('Roadmap deleted')
+            } catch (e) { toast('Could not delete: ' + e.message, true) }
+        }
+        $('#save').onclick = save; $('#delbtn').onclick = remove;
+        document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save() } });
+        window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = '' } });
+
+        let tt;
+        function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'on' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = '', err ? 6000 : 3000) }
+
+        renderList(); renderEditor();
+    </script>
+    {% endif %}
+</body>
+
+</html>

@@ -670,6 +670,115 @@
                 border-radius: 0
             }
         }
+
+        #recent {
+            max-width: 880px;
+            margin-top: 1.3rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ffffff33
+        }
+
+        #recent[hidden] {
+            display: none
+        }
+
+        .rh {
+            display: flex;
+            align-items: center;
+            gap: .7rem
+        }
+
+        #rlabel {
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #ffffffb3
+        }
+
+        #rclear {
+            background: #ffffff1f;
+            border: 1px solid #ffffff44;
+            color: #fff;
+            border-radius: 999px;
+            padding: .15rem .85rem;
+            font: 600 .85rem inherit;
+            cursor: pointer
+        }
+
+        #rclear:hover,
+        .rc:hover {
+            background: #ffffff33
+        }
+
+        #rlist {
+            list-style: none;
+            margin: .7rem 0 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem
+        }
+
+        .rc {
+            display: flex;
+            align-items: center;
+            gap: .2rem;
+            max-width: 100%;
+            background: #ffffff1f;
+            border: 1px solid #ffffff44;
+            border-radius: 999px;
+            padding: .2rem .35rem .2rem 0
+        }
+
+        .rn {
+            display: flex;
+            align-items: baseline;
+            gap: .6rem;
+            min-width: 0;
+            background: none;
+            border: 0;
+            color: #fff;
+            font: inherit;
+            font-size: .92rem;
+            text-align: left;
+            cursor: pointer;
+            padding: .35rem .5rem .35rem 1rem;
+            border-radius: 999px
+        }
+
+        .rn b {
+            font-weight: 600;
+            max-width: 9.5rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .rn small {
+            color: #ffffffb3;
+            font-size: .85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .rx {
+            flex: none;
+            width: 24px;
+            height: 24px;
+            border: 0;
+            border-radius: 50%;
+            background: #ffffff33;
+            color: #fff;
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer
+        }
+
+        .rx:hover {
+            background: #ffffff55
+        }
     </style>
 </head>
 
@@ -682,6 +791,11 @@
             <form id="f"><input id="task" placeholder="e.g. I want to register a small business" required
                     aria-label="Task"><input id="loc" placeholder="City, state or country" aria-label="Location"><button
                     class="btn" id="go">Build roadmap</button></form>
+            <section id="recent" hidden aria-labelledby="rlabel">
+                <div class="rh"><span id="rlabel">Recent searches</span><button type="button" id="rclear">Clear</button>
+                </div>
+                <ul id="rlist"></ul>
+            </section>
         </div>
     </div>
     <main class="in">
@@ -733,17 +847,18 @@
         const host = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } };
         const W = 200, H = 82, GX = 76, GY = 22, PAD = 36;
 
-        $('f').onsubmit = async e => {
-            e.preventDefault(); $('out').hidden = true; $('go').disabled = true;
+        $('f').onsubmit = e => { e.preventDefault(); load($('task').value, $('loc').value) };
+        async function load(task, loc) {
+            $('out').hidden = true; $('go').disabled = true;
             const msgs = ['Searching official government sites…', 'Reading the pages…', 'Working out the order of steps…', 'Drawing your roadmap…']; let i = 0;
             const show = () => $('status').innerHTML = '<div class="spin"></div><span>' + msgs[Math.min(i++, 3)] + ' (can take up to a minute)</span>'; show(); ticker = setInterval(show, 9000);
             try {
-                const r = await fetch('/api/roadmap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task: $('task').value, location: $('loc').value }) });
-                const d = await r.json(); if (d.error) throw new Error(d.error); $('status').textContent = ''; RM = d; render(); resetChat()
+                const r = await fetch('/api/roadmap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task, location: loc }) });
+                const d = await r.json(); if (d.error) throw new Error(d.error); $('status').textContent = ''; RM = d; render(); resetChat(); addRecent(d)
             }
             catch (err) { $('status').textContent = 'Could not build roadmap: ' + err.message }
             clearInterval(ticker); $('go').disabled = false
-        };
+        }
 
         function render() {
             $('out').hidden = false; closeStep(); $('title').textContent = RM.title; $('summary').textContent = RM.summary;
@@ -779,7 +894,7 @@
             });
             $('pbar').style.width = 100 * d.size / RM.steps.length + '%'; $('ptxt').textContent = `${d.size} of ${RM.steps.length} steps done`
         }
-        function setDone(id, on) { let d = done(); d = on ? [...new Set([...d, id])] : d.filter(x => x != id); localStorage.setItem(key(), JSON.stringify(d)); paint() }
+        function setDone(id, on) { let d = done(); d = on ? [...new Set([...d, id])] : d.filter(x => x != id); localStorage.setItem(key(), JSON.stringify(d)); paint(); renderRecent() }
 
         function openStep(id) {
             const s = RM.steps.find(x => x.id == id); if (!s) return; const on = done().includes(id);
@@ -829,6 +944,39 @@
             catch { t.textContent = 'Sorry, something went wrong. Please try again.' }
             busy = false; $('msgs').scrollTop = 1e9
         }
+
+        /* ---------- recent searches (stored in this browser only) ---------- */
+        const RKEY = 'recent', RMAX = 20;
+        const getRecent = () => { try { return JSON.parse(localStorage.getItem(RKEY) || '[]') } catch { return [] } };
+        const saveRecent = a => { try { localStorage.setItem(RKEY, JSON.stringify(a)) } catch { } };
+        const doneCount = id => { try { return JSON.parse(localStorage.getItem('done:' + id) || '[]').length } catch { return 0 } };
+        const ago = t => { const m = Math.floor((Date.now() - t) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + 'm ago'; const h = Math.floor(m / 60); return h < 24 ? h + 'h ago' : Math.floor(h / 24) + 'd ago' };
+        function addRecent(d) {
+            const a = getRecent().filter(x => x.id !== d.id);
+            a.unshift({ id: d.id, task: d.task, location: d.location || '', n: d.steps.length, at: Date.now() });
+            saveRecent(a.slice(0, RMAX)); renderRecent()
+        }
+        function renderRecent() {
+            const a = getRecent(); $('recent').hidden = !a.length;
+            $('rlist').innerHTML = a.map(x => {
+                const meta = [x.location, ago(x.at)].filter(Boolean).join(' · ');
+                const tip = `${x.task} (${Math.min(doneCount(x.id), x.n)} of ${x.n} steps done)`;
+                return `<li class="rc"><button type="button" class="rn" data-id="${esc(x.id)}" title="${esc(tip)}"><b>${esc(x.task)}</b><small>${esc(meta)}</small></button><button type="button" class="rx" data-rm="${esc(x.id)}" aria-label="Remove ${esc(x.task)} from recent searches">&times;</button></li>`
+            }).join('')
+        }
+        $('rlist').onclick = e => {
+            const rm = e.target.closest('[data-rm]');
+            if (rm) { const id = rm.dataset.rm; saveRecent(getRecent().filter(x => x.id !== id)); try { localStorage.removeItem('done:' + id) } catch { } if (RM && RM.id === id) paint(); return renderRecent() }
+            const b = e.target.closest('.rn'); if (!b || $('go').disabled) return;
+            const x = getRecent().find(i => i.id === b.dataset.id); if (!x) return;
+            $('task').value = x.task; $('loc').value = x.location; load(x.task, x.location)
+        };
+        $('rclear').onclick = () => {
+            if (!confirm('Clear your recent searches and your marked-done progress on this device?')) return;
+            Object.keys(localStorage).filter(k => k === RKEY || k.startsWith('done:')).forEach(k => localStorage.removeItem(k));
+            renderRecent(); if (RM) paint()
+        };
+        renderRecent();
     </script>
 </body>
 
